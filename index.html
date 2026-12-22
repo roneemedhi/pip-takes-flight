@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip Takes Flight — Pure-Code Penguin, Plane & Stickers</title>
+<meta name="description" content="Original animated penguin, plane and stickers drawn entirely with SVG, CSS and Canvas code. No image files.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2316223a'/%3E%3Cellipse cx='50' cy='58' rx='24' ry='30' fill='white'/%3E%3Ccircle cx='42' cy='38' r='5' fill='%2316223a'/%3E%3Ccircle cx='58' cy='38' r='5' fill='%2316223a'/%3E%3Cpath d='M42 48h16l-8 9z' fill='%23ffb020'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/styles.css">
+<script src="https://auth.productbyronee.me/admin-check.js" defer></script>
+</head>
+<body data-sky="day">
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Pip Takes Flight home"><span class="brand-mark" aria-hidden="true"></span>Pip Takes Flight</a>
+  <nav aria-label="Sections"><a href="#scene">Scene</a><a href="#proof">Proof</a><a href="#enquiry">Enquiry</a></nav>
+  <button id="adminToggle" class="pill" type="button" aria-expanded="false">Admin</button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <p class="eyebrow">Pure code · zero image files · original scene</p>
+  <h1>A penguin, a plane<br><span>and a pocketful of stickers.</span></h1>
+  <p class="lede">Every feather, wing, cloud, star and sticker below is drawn with SVG, CSS and Canvas. No PNG, JPG, WebP or stock art anywhere in the app.</p>
+  <div class="hero-actions">
+    <button id="takeoffBtn" class="primary" type="button">Take off</button>
+    <button id="stickerBtn" class="secondary" type="button">Sticker rain</button>
+    <a class="ghost" href="#proof">See the proof</a>
+  </div>
+  <dl class="stats" aria-label="Build facts">
+    <div><dt>Image files</dt><dd id="imageCount">0</dd></div>
+    <div><dt>Stickers placed</dt><dd id="stickerCount">0</dd></div>
+    <div><dt>Altitude</dt><dd><span id="altitude">0</span> m</dd></div>
+    <div><dt>Sky</dt><dd id="skyLabel">Day</dd></div>
+  </dl>
+</section>
+
+<section id="scene" class="stage-wrap" aria-label="Interactive animated scene">
+  <div class="stage" id="stage">
+    <canvas id="skyCanvas" aria-hidden="true"></canvas>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div><div class="cloud c3" aria-hidden="true"></div>
+    <svg class="mountains" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 260 L180 90 L300 190 L470 40 L640 200 L800 70 L960 210 L1080 110 L1200 260 Z" fill="var(--mountain)"/>
+      <path d="M430 78 L470 40 L512 80 L488 72 L470 88 L452 70 Z M762 104 L800 70 L838 106 L816 96 L800 112 L784 94 Z M148 118 L180 90 L212 120 L192 110 L180 124 L166 108 Z" fill="#fff"/>
+    </svg>
+    <div class="runway" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div id="planeRig" class="plane-rig" aria-label="Pip the penguin flying a red plane">
+      <svg class="plane" viewBox="0 0 560 300" role="img" aria-labelledby="planeTitle planeDesc">
+        <title id="planeTitle">Pip the penguin pilot in a red propeller plane</title>
+        <desc id="planeDesc">Hand-coded SVG penguin wearing goggles and a scarf, seated in a red plane with spinning propeller.</desc>
+        <defs>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset=".55" stop-color="#e63b2e"/><stop offset="1" stop-color="#a91f1f"/></linearGradient>
+          <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+        </defs>
+        <!-- tail -->
+        <path d="M92 150 L28 92 Q18 82 34 78 L96 92 L126 132 Z" fill="#c62828"/>
+        <path d="M96 164 L34 196 Q22 204 38 208 L112 196 L132 172 Z" fill="#ef5350"/>
+        <circle cx="62" cy="112" r="13" fill="#fff"/><path d="M62 100l3.5 8 8.5 1-6 6 1.5 8.5L62 119l-7.5 4.5L56 115l-6-6 8.5-1z" fill="#ffb020"/>
+        <!-- fuselage -->
+        <path d="M84 150 Q120 104 238 96 L392 104 Q472 112 500 148 Q472 190 386 198 L226 198 Q120 194 84 150Z" fill="url(#bodyGrad)"/>
+        <path d="M110 170 Q260 196 470 158 Q440 190 372 196 L232 196 Q150 192 110 170Z" fill="#8e1616" opacity=".55"/>
+        <path d="M150 122 Q300 104 452 132" fill="none" stroke="#ffd9d2" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <!-- cockpit -->
+        <path d="M226 104 Q252 58 322 58 Q372 58 392 104 Q310 120 226 104Z" fill="#bfe9ff"/>
+        <path d="M226 104 Q252 58 322 58 Q372 58 392 104" fill="none" stroke="#7c2d12" stroke-width="9" stroke-linecap="round"/>
+        <!-- penguin -->
+        <g class="penguin">
+          <ellipse cx="310" cy="96" rx="47" ry="52" fill="#16223a"/>
+          <ellipse cx="310" cy="112" rx="31" ry="38" fill="#fff"/>
+          <ellipse cx="264" cy="104" rx="14" ry="34" fill="#16223a" transform="rotate(24 264 104)"/>
+          <g class="flipper-wave"><ellipse cx="356" cy="88" rx="13" ry="36" fill="#16223a" transform="rotate(-38 356 88)"/></g>
+          <circle cx="293" cy="72" r="6" fill="#16223a"/><circle cx="327" cy="72" r="6" fill="#16223a"/>
+          <circle cx="295" cy="70" r="2" fill="#fff"/><circle cx="329" cy="70" r="2" fill="#fff"/>
+          <path d="M296 84 Q310 78 324 84 Q318 96 310 97 Q302 96 296 84Z" fill="#ffb020"/>
+          <ellipse cx="278" cy="88" rx="8" ry="5" fill="#ffb3c1"/><ellipse cx="342" cy="88" rx="8" ry="5" fill="#ffb3c1"/>
+          <!-- goggles -->
+          <path d="M262 62 Q310 46 358 62" fill="none" stroke="#7c2d12" stroke-width="8"/>
+          <circle cx="292" cy="62" r="17" fill="#dff6ff" fill-opacity=".55" stroke="#7c2d12" stroke-width="6"/>
+          <circle cx="328" cy="62" r="17" fill="#dff6ff" fill-opacity=".55" stroke="#7c2d12" stroke-width="6"/>
+          <path d="M309 62h2" stroke="#7c2d12" stroke-width="6"/>
+          <!-- scarf -->
+          <path class="scarf" d="M282 112 Q238 104 204 126 Q232 132 214 148 Q254 146 288 128Z" fill="#06b6d4"/>
+          <path d="M282 104 Q310 118 338 104 L334 124 Q310 134 286 124Z" fill="#0891b2"/>
+        </g>
+        <!-- wing + wheels -->
+        <path d="M252 178 L168 252 Q154 266 176 268 L330 238 Q366 230 350 204 L318 176Z" fill="url(#wingGrad)"/>
+        <path d="M206 238 L322 214" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+        <path d="M300 196 L286 238 M356 194 L374 236" stroke="#374151" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="282" cy="248" r="24" fill="#1f2937"/><circle cx="282" cy="248" r="10" fill="#e5e7eb"/>
+        <circle cx="378" cy="246" r="24" fill="#1f2937"/><circle cx="378" cy="246" r="10" fill="#e5e7eb"/>
+        <!-- nose + propeller -->
+        <ellipse cx="492" cy="150" rx="28" ry="42" fill="#7c2d12"/>
+        <g class="propeller"><ellipse cx="522" cy="82" rx="13" ry="72" fill="#451a03"/><ellipse cx="522" cy="218" rx="13" ry="72" fill="#451a03"/></g>
+        <circle cx="522" cy="150" r="17" fill="#fbbf24" stroke="#92400e" stroke-width="5"/>
+        <!-- sticker decals on plane -->
+        <path d="M176 138l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#fff"/>
+        <circle cx="420" cy="142" r="15" fill="#06b6d4"/><path d="M412 142h16M420 134v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="speech" id="speech">Ready when you are, captain.</div>
+    </div>
+    <div id="stickerLayer" aria-hidden="true"></div>
+    <p class="stage-hint">Tap the sky to place a sticker · drag the wind · Pip reacts</p>
+  </div>
+
+  <div class="controls" aria-label="Scene controls">
+    <div class="control-group" role="group" aria-label="Sky">
+      <button type="button" data-sky-btn="day" class="chip active">Day</button>
+      <button type="button" data-sky-btn="sunset" class="chip">Sunset</button>
+      <button type="button" data-sky-btn="night" class="chip">Night</button>
+    </div>
+    <label>Wind <input id="windRange" type="range" min="0" max="100" value="35"> <output id="windOut">35</output></label>
+    <label>Zoom <input id="zoomRange" type="range" min="80" max="125" value="100"> <output id="zoomOut">100%</output></label>
+    <button id="waveBtn" class="chip" type="button">Make Pip wave</button>
+    <button id="snowBtn" class="chip" type="button" aria-pressed="false">Snow</button>
+    <button id="clearStickersBtn" class="chip" type="button">Clear stickers</button>
+    <button id="resetBtn" class="chip" type="button">Reset scene</button>
+  </div>
+</section>
+
+<section id="proof" class="proof">
+  <h2>How the trick is done</h2>
+  <div class="cards">
+    <article><span class="card-icon star" aria-hidden="true"></span><h3>Penguin + plane = SVG</h3><p>Paths, ellipses and gradients in markup. Goggles, scarf, propeller and decals are shapes, not pictures.</p></article>
+    <article><span class="card-icon heart" aria-hidden="true"></span><h3>Stickers = CSS + SVG</h3><p>Stars, hearts, bolts and moons are generated in code, then animated with transforms and physics-lite motion.</p></article>
+    <article><span class="card-icon bolt" aria-hidden="true"></span><h3>Sky = Canvas</h3><p>Stars, snow and speed lines are painted per frame. Wind and altitude change the particle field live.</p></article>
+    <article><span class="card-icon moon" aria-hidden="true"></span><h3>Motion = CSS keyframes</h3><p>Bobbing, banking, scarf flutter and cloud drift respect reduced-motion settings.</p></article>
+  </div>
+  <pre class="code-note" aria-label="Proof note">find app -type f | grep -E '\.(png|jpe?g|webp|gif|avif)$'  →  (no results)</pre>
+</section>
+
+<section id="enquiry" class="enquiry">
+  <div>
+    <h2>Want a pure-code scene for your product?</h2>
+    <p>Enquiry only, no payment taken here. Tell Ronee what should fly, float or sparkle.</p>
+  </div>
+  <form id="enquiryForm">
+    <label>Name <input name="name" required autocomplete="name" placeholder="Your name"></label>
+    <label>Email <input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+    <label>Scene idea <textarea name="idea" required rows="3" placeholder="A mascot, a plane, stickers for our launch…"></textarea></label>
+    <button class="primary" type="submit">Save enquiry (demo)</button>
+    <p id="enquiryMsg" role="status"></p>
+  </form>
+</section>
+
+<section id="adminPanel" class="admin" hidden aria-label="Admin panel">
+  <h2>Admin <span id="adminBadge">demo view</span></h2>
+  <p>Full access for Ronee via the shared admin check when published. No password is hardcoded in this app. Enquiries saved in this browser only.</p>
+  <div class="admin-actions">
+    <button id="exportBtn" class="chip" type="button">Export enquiries JSON</button>
+    <span id="adminCount">0 enquiries</span>
+  </div>
+  <ul id="adminList"></ul>
+</section>
+</main>
+
+<footer><a href="https://productbyronee.me/">© Ronee Medhi · productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi/">LinkedIn</a></footer>
+<script src="src/logic.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"description":"Original pure-code penguin, plane and stickers scene. SVG, CSS and Canvas only, zero image files.","name":"pip-takes-flight","private":true,"scripts":{"build":"node -e \"console.log('static app, no build step, publish app folder as-is')\"","serve":"python3 -m http.server 8791","test":"node tests/logic.test.mjs"},"version":"1.0.0"}
