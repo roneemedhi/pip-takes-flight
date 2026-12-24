@@ -2,6 +2,9 @@
 
 Original animated scene: a penguin pilot, a red propeller plane and stickers, drawn entirely with SVG, CSS and Canvas code. **Zero image files** in this app (verified by test).
 
+🚀 **Live Interactive Demo:** [Launch App](https://pip.productbyronee.me)  
+🌐 **Full Executive Portfolio:** [productbyronee.me](https://productbyronee.me)
+
 ## Run
 ```bash
 npm test
@@ -13,5 +16,3 @@ Take off / land, day / sunset / night sky, wind, zoom, wave, snow, sticker rain,
 
 ## Publish pack (not published)
 Suggested repo `pip-takes-flight`, suggested subdomain `pip.productbyronee.me` (check availability first). Static publish of this folder, no build command needed. Publish only after Ronee approval.
-
-Full Executive Portfolio: https://productbyronee.me
