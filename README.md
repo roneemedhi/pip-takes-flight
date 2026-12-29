@@ -9,6 +9,8 @@ Pip is a penguin pilot in a red propeller plane. The penguin, plane, clouds, sta
 
 ![Pip Takes Flight home page, a penguin, a plane and a pocketful of stickers, with Take off and Sticker rain buttons](docs/preview-desktop.jpg)
 
+![Phone preview](docs/preview-phone.jpg)
+
 ## Who it is for
 
 Anyone who enjoys a small interactive scene, and builders who want to see how much character pure code can carry before reaching for stock art.
