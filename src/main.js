@@ -21,6 +21,7 @@
     document.getElementById("altitude").textContent = L.altitudeFor(flying, wind);
   }
   function addSticker(x, y, falling) {
+    if (!falling && placed >= 200) { speech.textContent = "That is plenty of stickers. Clear them to start again."; return null; }
     var el = document.createElement("div");
     el.className = "sticker" + (falling ? " falling" : "");
     el.innerHTML = SHAPES[L.stickerAt(stickerIndex++)];
@@ -49,6 +50,7 @@
     say("wave");
   });
   stage.addEventListener("pointerdown", function (e) {
+    if (stage.classList.contains("orbiting")) return;
     if (e.target.closest("button,a,input")) return;
     var r = stage.getBoundingClientRect();
     addSticker(e.clientX - r.left, e.clientY - r.top, false);
@@ -63,13 +65,14 @@
   });
   var windRange = document.getElementById("windRange");
   windRange.addEventListener("input", function () {
-    wind = Number(windRange.value);
+    wind = L.sanitizeWind(windRange.value); windRange.value = wind;
     document.getElementById("windOut").textContent = wind; updateStats();
   });
   var zoomRange = document.getElementById("zoomRange");
   zoomRange.addEventListener("input", function () {
-    document.getElementById("zoomOut").textContent = zoomRange.value + "%";
-    document.getElementById("planeRig").style.scale = zoomRange.value / 100;
+    var zoom = L.sanitizeZoom(zoomRange.value); zoomRange.value = zoom;
+    document.getElementById("zoomOut").textContent = zoom + "%";
+    document.getElementById("planeRig").style.scale = zoom / 100;
   });
   document.getElementById("waveBtn").addEventListener("click", function () {
     stage.classList.remove("waving"); void stage.offsetWidth; stage.classList.add("waving"); say("wave");
@@ -119,7 +122,7 @@
 
   // Enquiry + admin (local demo storage, enquiry-only, no payments)
   var KEY = "pip-enquiries";
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function load() { try { return L.sanitizeEnquiries(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { return []; } }
   function renderAdmin() {
     var list = load();
     document.getElementById("adminCount").textContent = list.length + (list.length === 1 ? " enquiry" : " enquiries");
@@ -134,10 +137,10 @@
   document.getElementById("enquiryForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var fd = new FormData(e.target);
-    var entry = { name: fd.get("name"), email: fd.get("email"), idea: fd.get("idea"), at: new Date().toISOString() };
+    var entry = { name: String(fd.get("name") || "").trim().slice(0, 100), email: String(fd.get("email") || "").trim().slice(0, 254), idea: String(fd.get("idea") || "").trim().slice(0, 2000), at: new Date().toISOString() };
     var msg = document.getElementById("enquiryMsg");
     if (!L.validEnquiry(entry)) { msg.textContent = "Please add your name, a valid email and a short idea."; return; }
-    var list = load(); list.push(entry); localStorage.setItem(KEY, JSON.stringify(list));
+    var list = load(); list.push(entry); try { localStorage.setItem(KEY, JSON.stringify(L.sanitizeEnquiries(list))); } catch (e) {}
     msg.textContent = "Saved. Ronee will reply to your enquiry, no payment taken.";
     e.target.reset(); renderAdmin();
   });
@@ -158,5 +161,68 @@
   window.addEventListener("admin-unlocked", function () {
     document.getElementById("adminBadge").textContent = "admin unlocked";
   });
+  // 3D look-around: drag (or arrow keys) orbits the scene layers with CSS
+  // perspective. Off by default so tap-to-place-sticker keeps working.
+  var orbitBtn = document.getElementById("orbitBtn");
+  var hint = document.getElementById("stageHint");
+  var orbiting = false, orbit = { x: 0, y: 0 }, dragFrom = null;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function paintOrbit() {
+    orbit = L.sanitizeOrbit(orbit.x, orbit.y);
+    stage.style.setProperty("--orbit-x", orbit.x + "deg");
+    stage.style.setProperty("--orbit-y", orbit.y + "deg");
+  }
+  orbitBtn.addEventListener("click", function () {
+    if (reducedMotion) { hint.textContent = "3D look-around is off while reduced motion is on."; return; }
+    orbiting = !orbiting;
+    orbitBtn.setAttribute("aria-pressed", String(orbiting));
+    orbitBtn.classList.toggle("active", orbiting);
+    stage.classList.toggle("orbiting", orbiting);
+    hint.textContent = orbiting
+      ? "Drag the scene, or focus it and use arrow keys, to look around. Turn 3D look-around off to place stickers."
+      : "Tap the sky to place a sticker · drag the wind · Pip reacts";
+    if (!orbiting) { orbit = { x: 0, y: 0 }; paintOrbit(); }
+  });
+  stage.addEventListener("pointerdown", function (e) {
+    if (!orbiting) return;
+    dragFrom = { x: e.clientX, y: e.clientY, ox: orbit.x, oy: orbit.y };
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!orbiting || !dragFrom) return;
+    orbit = { x: dragFrom.ox - (e.clientY - dragFrom.y) / 14, y: dragFrom.oy + (e.clientX - dragFrom.x) / 14 };
+    paintOrbit();
+  });
+  stage.addEventListener("pointerup", function () { dragFrom = null; });
+  stage.addEventListener("keydown", function (e) {
+    if (!orbiting) return;
+    var step = 2;
+    if (e.key === "ArrowLeft") orbit.y -= step;
+    else if (e.key === "ArrowRight") orbit.y += step;
+    else if (e.key === "ArrowUp") orbit.x += step;
+    else if (e.key === "ArrowDown") orbit.x -= step;
+    else return;
+    e.preventDefault(); paintOrbit();
+  });
   updateStats(); renderAdmin();
+})();
+
+// Theme toggle: theme.js set data-theme before paint; keep the button in sync.
+(function () {
+  var btn = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  function sync() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    btn.textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    try { localStorage.setItem('pip-takes-flight:theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
 })();

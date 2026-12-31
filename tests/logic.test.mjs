@@ -29,6 +29,6 @@ function walk(dir) {
   });
 }
 const appDir = new URL("..", import.meta.url).pathname;
-const images = walk(appDir).filter((p) => /\.(png|jpe?g|webp|gif|avif|bmp|ico)$/i.test(p));
-assert.deepEqual(images, [], "zero image files in app");
+const images = walk(appDir).filter((p) => !p.includes("/docs/") && /\.(png|jpe?g|webp|gif|avif|bmp|ico)$/i.test(p)); // docs/ holds README previews, not app assets
+assert.deepEqual(images, [], "zero image files in app code (README previews live in docs/)");
 console.log("12/12 tests pass, zero image files");
